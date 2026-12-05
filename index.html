@@ -90,7 +90,8 @@ canvas{display:block;width:100%;height:auto;border-radius:18px;background:#bfe6f
 .lbr{display:grid;grid-template-columns:48px 70px minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--bg);border-radius:20px;padding:10px 16px;transition:transform .4s}
 .lbr .rk{font-size:34px;font-weight:700;color:var(--soft);text-align:center}.lbr .nm{font-size:28px;font-weight:700}.lbr .ct{font-size:30px;font-weight:700;display:flex;gap:6px;align-items:center;white-space:nowrap}
 .lbr .bar{grid-column:3/5;height:14px;border-radius:9px;background:var(--line);overflow:hidden}.lbr .bar b{display:block;height:100%;background:var(--grn);transition:width .6s}
-.lbr .st{grid-column:3/5;color:var(--soft);font-size:17px}
+.lbr .st{grid-column:3/5;color:var(--soft);font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kick{background:transparent;border:2px solid var(--line);color:var(--soft);font-size:15px;font-weight:600;min-height:36px;padding:0 12px;border-radius:999px}.kick.sure{background:var(--red);border-color:var(--red);color:#fff}
 .lbr .av{width:64px;height:64px}
 .team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
 @media(max-width:800px){.team{grid-template-columns:minmax(0,1fr)}}
@@ -197,7 +198,7 @@ function pres(){if(!room)return;const p=S.role==='host'?{role:'host',ph:H.ph,mod
 function others(){if(!room)return[];return room.peers().filter(p=>p.kind==='viewer'&&!p.sameTab)}
 function hostP(){let h=null;for(const p of others()){const x=p.presence||{};if(x.role==='host'&&(!h||(+x.gid||0)>(+h.gid||0)))h=x}return h}
 function cleanPlayer(x){return{n:NAMES.includes(x.n)?x.n:'Player',av:Math.abs(x.av|0)%6,c:Math.max(0,x.c|0),q:Math.min(30,Math.max(0,x.q|0)),k:Math.min(30,Math.max(0,x.k|0)),st:String(x.st||''),gid:x.gid??null,w:Array.isArray(x.w)?x.w.filter(i=>Number.isInteger(i)&&i>=0&&i<QS.length).slice(0,30):[]}}
-function playersAll(){return others().map(p=>p.presence||{}).filter(x=>x.role==='player'&&x.n).map(cleanPlayer)}
+function playersAll(){return others().filter(p=>(p.presence||{}).role==='player'&&p.presence.n).map(p=>({...cleanPlayer(p.presence),id:p.peer}))}
 function teamStats(gid){const L=playersAll().filter(p=>p.gid===gid);if(S.role==='player'&&S.gid===gid&&!L.some(p=>p.n===S.name))L.push({n:S.name,c:S.coins});const tot=L.reduce((a,p)=>a+p.c,0),goal=Math.max(1,L.length)*2000;return{tot,goal,pct:Math.min(100,Math.round(tot/goal*100)),L}}
 function teamBar(){const tb=$('#teambar');const on=S.role==='player'&&S.mode==='team'&&['quiz','game','done'].includes(S.st)&&!S.practice;tb.hidden=!on;if(!on)return;const t=teamStats(S.gid);$('#tbf').style.width=t.pct+'%';$('#tbp').textContent=t.pct+'%'}
 // ---------- player screens ----------
@@ -220,14 +221,13 @@ function robotScreen(){
   stage.querySelectorAll('.avs button').forEach(b=>b.onclick=()=>{S.av=+b.dataset.a;beep(700);stage.querySelectorAll('.avs button').forEach(x=>x.classList.toggle('sel',x===b))});
   $('#go').onclick=()=>{save();waitScreen()};$('#bk').onclick=nameScreen;pres();
 }
-function waitScreen(){S.st='wait';S.gid=null;S.waitT=Date.now();pres();waitRender();onRoom();setTimeout(waitRender,12500)}
+function waitScreen(){S.st='wait';S.gid=null;pres();waitRender();onRoom()}
 function waitRender(){
   if(S.st!=='wait')return;
-  if(!$('#wchips'))stage.innerHTML=`<div class="center"><div class="bob">${robot(COLORS[S.av],140)}</div><h1>You're in, ${esc(S.name)}!</h1><p class="lead" id="wmsg"></p><div class="chips" id="wchips"></div><div id="wsolo"></div></div>`;
+  if(!$('#wchips'))stage.innerHTML=`<div class="center"><div class="bob">${robot(COLORS[S.av],140)}</div><h1>You're in, ${esc(S.name)}!</h1><p class="lead" id="wmsg"></p><div class="chips" id="wchips"></div></div>`;
   const L=playersAll().filter(p=>['wait','count','quiz','game'].includes(p.st));L.unshift({n:S.name,av:S.av});
-  $('#wmsg').textContent=room?(hostP()?'Look at the big screen. The game starts when your teacher presses Start.':'Looking for your teacher\'s game… Make sure the teacher screen is open.'):roomTried?'This iPad can\'t reach the live game. Check the Wi-Fi, or play by yourself.':'Connecting…';
+  $('#wmsg').textContent=room?(hostP()?'Look at the big screen. The game starts when your teacher presses Start.':'Looking for your teacher\'s game… Make sure the teacher screen is open.'):roomTried?'This iPad can\'t reach the game. Check the Wi-Fi and reload the page.':'Connecting…';
   $('#wchips').innerHTML=L.map(p=>`<div class="chip">${robot(COLORS[p.av%6],40)}${esc(p.n)}</div>`).join('');
-  const ws=$('#wsolo');if((!room&&roomTried||!hostP()&&Date.now()-S.waitT>12000)&&!ws.firstChild){ws.innerHTML='<button class="big blue" id="solo">Play by myself</button>';$('#solo').onclick=()=>{S.mode='solo';S.gid='solo';countdown()}}
 }
 let cdTimer=0;
 function countdown(){S.st='count';pres();let n=3;clearTimeout(cdTimer);const tick=()=>{if(S.st!=='count')return;if(n===0){startQuiz();return}stage.innerHTML=`<div class="center" style="padding-top:60px"><p class="lead">Get ready, ${esc(S.name)}!</p><div class="count">${n}</div></div>`;beep(500+n*100);n--;cdTimer=setTimeout(tick,900)};tick()}
@@ -364,6 +364,10 @@ function teamRobot(){return `<svg class="tr" viewBox="0 0 300 300" role="img" ar
 <g class="part" id="tp3"><rect x="92" y="84" width="116" height="66" rx="18" fill="#1d2b33"/><circle cx="125" cy="117" r="13" fill="#7df9ff"/><circle cx="175" cy="117" r="13" fill="#7df9ff"/><rect x="120" y="165" width="60" height="14" rx="7" fill="#8cc63f"/></g>
 <g class="part" id="tp1"><rect x="60" y="200" width="180" height="22" rx="8" fill="#444"/><circle cx="95" cy="250" r="34" fill="#333"/><circle cx="95" cy="250" r="12" fill="#999"/><circle cx="205" cy="250" r="34" fill="#333"/><circle cx="205" cy="250" r="12" fill="#999"/></g></svg>`}
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'#join');q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}}
+let kickAsk=null,kickT=0;
+function kickBtn(id){const sure=kickAsk===id;return `<button class="kick${sure?' sure':''}" data-kick="${esc(id)}">${sure?'Tap again to remove':'Remove'}</button>`}
+stage.addEventListener('click',e=>{const b=e.target.closest('[data-kick]');if(!b||S.role!=='host')return;const id=b.dataset.kick;
+  if(kickAsk===id){kickAsk=null;kickPlayer(id)}else{kickAsk=id;clearTimeout(kickT);kickT=setTimeout(()=>{kickAsk=null;hostUpdate()},4000)}hostUpdate()});
 function hostScreen(){
   S.role='host';S.st='host';document.body.classList.add('host');hud();H.ph='lobby';H.gid=null;startHostNet();pres();hostRender();
 }
@@ -391,12 +395,12 @@ function hostRender(){
 function hostUpdate(){
   if(!room)return;const all=playersAll();
   if(H.ph==='lobby'){const L=all.filter(p=>['name','robot','wait'].includes(p.st));const hp=$('#hp');if(!hp)return;
-    hp.innerHTML=L.length?L.map(p=>`<div class="chip">${robot(COLORS[p.av],40)}${esc(p.n)}${p.st==='wait'?'':' <span class="note" style="margin:0">picking…</span>'}</div>`).join(''):'<span class="note">Nobody yet. Waiting for players…</span>';
+    hp.innerHTML=L.length?L.map(p=>`<div class="chip">${robot(COLORS[p.av],40)}${esc(p.n)}${p.st==='wait'?'':' <span class="note" style="margin:0">picking…</span>'}${kickBtn(p.id)}</div>`).join(''):'<span class="note">Nobody yet. Waiting for players…</span>';
     $('#pcount').textContent=`Players (${L.filter(p=>p.st==='wait').length} ready)`;return}
   const L=all.filter(p=>p.gid===H.gid).sort((a,b)=>b.c-a.c);
   if(H.ph==='play'){
     const top=Math.max(1,...L.map(p=>p.c)),stx={quiz:'Answering questions',game:'Playing a minigame',done:'Finished!',count:'Starting…'};
-    const lb=$('#lb');if(lb)lb.innerHTML=L.length?L.map((p,i)=>`<div class="lbr">${H.mode==='team'?'<span></span>':`<span class="rk">${i+1}</span>`}${robot(COLORS[p.av],64)}<span class="nm">${esc(p.n)}</span><span class="ct"><span class="coin"></span>${p.c}</span><div class="bar"><b style="width:${H.mode==='team'?p.q/30*100:p.c/top*100}%"></b></div><span class="st">${stx[p.st]||''} · question ${p.q}/30 · ${p.k} right</span></div>`).join(''):'<p class="lead">Waiting for players to join…</p>';
+    const lb=$('#lb');if(lb)lb.innerHTML=L.length?L.map((p,i)=>`<div class="lbr">${H.mode==='team'?'<span></span>':`<span class="rk">${i+1}</span>`}${robot(COLORS[p.av],64)}<span class="nm">${esc(p.n)}</span><span class="ct"><span class="coin"></span>${p.c}</span><div class="bar"><b style="width:${H.mode==='team'?p.q/30*100:p.c/top*100}%"></b></div><span class="st">${stx[p.st]||''} · question ${p.q}/30 · ${p.k} right ${kickBtn(p.id)}</span></div>`).join(''):'<p class="lead">Waiting for players to join…</p>';
     if(H.mode==='team'){const tot=L.reduce((a,p)=>a+p.c,0),goal=Math.max(1,L.length)*2000,pct=Math.min(100,Math.round(tot/goal*100));
       $('#tpct').textContent=pct>=100?'Robot built!':pct+'% built';$('#tbig').style.width=pct+'%';$('#ttot').textContent=`${tot} of ${goal} coins`;
       [15,35,55,75,95].forEach((th,i)=>{const g=$('#tp'+(i+1));if(g)g.classList.toggle('off',pct<th)})}
@@ -411,12 +415,13 @@ const HOST_ID='wedoquest-game-'+CODE.toLowerCase();
 const NET={peer:null,conns:new Map(),me:{},snap:[],fns:[],hc:null,retry:0};let netMsg='';
 function netNotify(){NET.fns.forEach(f=>setTimeout(()=>f({peers:NET.snap}),0))}
 function selfEntry(){return{kind:'viewer',sameTab:true,presence:NET.me}}
-function hostRebuild(){NET.snap=[selfEntry(),...[...NET.conns.values()].filter(c=>c.pres).map(c=>({kind:'viewer',sameTab:false,presence:c.pres}))];
+function hostRebuild(){NET.snap=[selfEntry(),...[...NET.conns.values()].filter(c=>c.pres).map(c=>({kind:'viewer',sameTab:false,peer:c.peer,presence:c.pres}))];
   const msg={t:'s',list:[{id:'host',p:NET.me},...[...NET.conns.values()].filter(c=>c.pres).map(c=>({id:c.peer,p:c.pres}))]};
   for(const c of NET.conns.values())if(c.open)try{c.send(msg)}catch(e){}netNotify()}
 function mkRoom(isHost){return{presence:async patch=>{for(const k in patch){if(patch[k]===null)delete NET.me[k];else NET.me[k]=patch[k]}
     if(isHost)hostRebuild();else{if(NET.hc&&NET.hc.open)try{NET.hc.send({t:'p',p:NET.me})}catch(e){}NET.snap=NET.snap.map(e=>e.sameTab?selfEntry():e);if(!NET.snap.length)NET.snap=[selfEntry()];netNotify()}},
   peers:()=>NET.snap,onPeers:f=>{NET.fns.push(f);return()=>{}}}}
+function kickPlayer(id){const c=NET.conns.get(id);if(!c)return;try{c.send({t:'kick'})}catch(e){}NET.conns.delete(id);setTimeout(()=>{try{c.close()}catch(e){}},400);hostRebuild()}
 function startHostNet(){
   if(NET.peer||!window.Peer){if(!window.Peer){netMsg='The game connection could not load. Check the internet and reload the page.';hostRender()}return}
   const p=NET.peer=new Peer(HOST_ID,window.PEER_OPTS||{});
@@ -427,23 +432,25 @@ function startHostNet(){
   p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
   p.on('error',e=>{if(e.type==='unavailable-id'){netMsg='Another teacher screen is already open (maybe an old tab). Close it — trying again in a few seconds…';room=null;hostRender();try{p.destroy()}catch(_){}NET.peer=null;setTimeout(startHostNet,5000)}});
 }
+function kicked(){S.kicked=true;clearTimeout(NET.retry);clearTimeout(cdTimer);stopSpeak();try{NET.hc&&NET.hc.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=null;NET.hc=null;room=null;
+  S.st='kicked';S.gid=null;S.mode='solo';S.practice=false;hud();
+  stage.innerHTML=`<div class="center"><h1>You left the game</h1><p class="lead">Your teacher took you out of this game. Ask your teacher before joining again.</p><button class="big blue" id="rj">Join again</button></div>`;
+  $('#rj').onclick=()=>joinScreen()}
 function startPlayerNet(){
   if(NET.peer||!window.Peer){return}
-  room=mkRoom(false);room.onPeers(onRoom);NET.snap=[selfEntry()];
+  NET.fns=[];NET.me={};S.kicked=false;room=mkRoom(false);room.onPeers(onRoom);NET.snap=[selfEntry()];
   const p=NET.peer=new Peer(window.PEER_OPTS||{});
   const connect=()=>{clearTimeout(NET.retry);if(NET.hc&&NET.hc.open)return;if(p.disconnected)try{p.reconnect()}catch(e){}
     const c=p.connect(HOST_ID,{reliable:true});
     c.on('open',()=>{NET.hc=c;c.send({t:'p',p:NET.me})});
-    c.on('data',d=>{if(!d||d.t!=='s'||!Array.isArray(d.list))return;NET.snap=d.list.filter(e=>e&&e.id!==p.id&&e.p&&typeof e.p==='object').map(e=>({kind:'viewer',sameTab:false,presence:e.p}));NET.snap.push(selfEntry());netNotify()});
-    c.on('close',()=>{if(NET.hc===c)NET.hc=null;NET.snap=[selfEntry()];netNotify();NET.retry=setTimeout(connect,3000)})};
+    c.on('data',d=>{if(d&&d.t==='kick'){kicked();return}if(!d||d.t!=='s'||!Array.isArray(d.list))return;NET.snap=d.list.filter(e=>e&&e.id!==p.id&&e.p&&typeof e.p==='object').map(e=>({kind:'viewer',sameTab:false,presence:e.p}));NET.snap.push(selfEntry());netNotify()});
+    c.on('close',()=>{if(NET.hc===c)NET.hc=null;if(S.kicked)return;NET.snap=[selfEntry()];netNotify();NET.retry=setTimeout(connect,3000)})};
   p.on('open',connect);
-  p.on('error',e=>{if(['peer-unavailable','network','server-error','socket-error','socket-closed'].includes(e.type)){clearTimeout(NET.retry);NET.retry=setTimeout(connect,3000)}});
+  p.on('error',e=>{if(S.kicked)return;if(['peer-unavailable','network','server-error','socket-error','socket-closed'].includes(e.type)){clearTimeout(NET.retry);NET.retry=setTimeout(connect,3000)}});
   p.on('disconnected',()=>{setTimeout(()=>{try{p.reconnect()}catch(e){}},2000)});
 }
 // ---------- boot ----------
 $('#lg').setAttribute('d',gearD(10,18));
-let lp=0;$('#logo').addEventListener('pointerdown',()=>{lp=setTimeout(()=>{if(S.role!=='host'&&confirm2())hostScreen()},1500)});['pointerup','pointerleave'].forEach(e=>$('#logo').addEventListener(e,()=>clearTimeout(lp)));
-function confirm2(){stage.innerHTML=`<div class="center"><h1>Teacher screen?</h1><p class="lead">This screen shows the join code and the live leaderboard.</p><button class="big" id="yes">Open teacher screen</button> <button class="ghost" id="no">No, go back</button></div>`;$('#yes').onclick=hostScreen;$('#no').onclick=()=>joinScreen();return false}
 hud();
 if(location.hash==='#host')hostScreen();else if(location.hash==='#join'){joinScreen();startPlayerNet();nameScreen()}else joinScreen();
 roomTried=true;
