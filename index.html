@@ -33,6 +33,8 @@ header{display:flex;align-items:center;gap:14px;padding:10px max(3vw,12px);backg
 .meter{display:flex;gap:4px;align-items:center}.meter i{width:26px;height:26px;border-radius:50%;background:#0003;display:grid;place-items:center;transition:.3s}
 .meter i.on{background:var(--yel);transform:scale(1.15)}.meter i svg{width:18px;height:18px}
 .teambar{flex-basis:100%;display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}.teambar .tb{flex:1;height:14px;border-radius:9px;background:#0003;overflow:hidden}.teambar .tb b{display:block;height:100%;background:var(--yel);transition:width .6s}
+.clock{background:#fff;color:#163021;border-radius:999px;padding:4px 14px;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}.clock.low{background:var(--red);color:#fff}
+.coins{margin-left:0}.clock{margin-left:auto}.clock[hidden]+.coins{margin-left:auto}
 .iconbtn{background:#0003;color:#fff;min-height:44px;min-width:44px;padding:0 12px;font-weight:600}
 .wrap{max-width:940px;margin:0 auto;padding:20px max(3vw,12px) 40px}.host .wrap{max-width:1400px}
 .stage{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,34px);box-shadow:0 6px 0 var(--line);min-height:460px;position:relative}
@@ -86,6 +88,7 @@ canvas{display:block;width:100%;height:auto;border-radius:18px;background:#bfe6f
 .joinrow{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}.qr{background:#fff;border-radius:24px;padding:14px;width:clamp(170px,18vw,250px);flex:none;display:grid;place-items:center}.qr svg{width:100%;height:auto;display:block}.joinrow .codebox{flex:1;display:grid;place-items:center;min-width:220px;padding:16px}.joinrow .codebox .c{font-size:clamp(40px,5vw,76px);letter-spacing:4px}.url{font-size:18px;color:var(--soft);margin:10px 0 0;word-break:break-all}
 .codebox{background:var(--blue);color:#fff;border-radius:24px;padding:24px;text-align:center}.codebox .c{font-size:clamp(64px,10vw,130px);font-weight:700;letter-spacing:10px;line-height:1}
 .seg{display:inline-flex;background:var(--bg);border-radius:18px;padding:5px;gap:5px;flex-wrap:wrap}.seg button{padding:0 20px;font-weight:600;font-size:19px;background:transparent}.seg button.sel{background:var(--card);box-shadow:0 3px 0 var(--line)}
+.hclock{font-size:44px;font-weight:700;background:var(--bg);border-radius:18px;padding:2px 18px;font-variant-numeric:tabular-nums}.hclock.low{background:var(--red);color:#fff}
 .hbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.hbar .sp{flex:1}
 .lb{display:grid;gap:12px}
 .lbr{display:grid;grid-template-columns:48px 70px minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--bg);border-radius:20px;padding:10px 16px;transition:transform .4s}
@@ -101,6 +104,16 @@ canvas{display:block;width:100%;height:auto;border-radius:18px;background:#bfe6f
 .rev{margin-top:26px}.rev h2{font-size:24px;margin:0 0 8px}
 table{border-collapse:collapse;width:100%;font-size:17px}th,td{text-align:left;padding:10px 8px;border-bottom:2px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}
 td.n{text-align:right;white-space:nowrap}
+.cwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:700px){.cwrap{grid-template-columns:minmax(0,1fr)}}
+.cg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:#6ea52c;padding:8px;border-radius:18px;max-width:420px;margin:0 auto}
+.cell{aspect-ratio:1;background:#a6d65a;border-radius:10px;display:grid;place-items:center;overflow:hidden}.cell svg{width:80%;height:80%}.cell.bump{background:#ffb4a8;animation:shake .3s}
+.cmsg{font-size:20px;font-weight:600;margin:0 0 10px;min-height:30px}
+.prog{display:flex;flex-wrap:wrap;gap:6px;min-height:68px;background:var(--bg);border-radius:14px;padding:8px;margin-bottom:12px;align-items:center}
+.blk{width:52px;height:52px;min-height:52px;border-radius:10px;background:var(--pur);display:grid;place-items:center;padding:8px;box-shadow:0 3px 0 #5b2a9e}.blk svg{width:100%;height:100%}.blk.wrong{background:var(--red);animation:shake .3s}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.arw{width:76px;height:76px;background:var(--blue);box-shadow:0 5px 0 #134a8f;padding:14px;display:grid;place-items:center}.arw svg{width:100%;height:100%}
+.hub{width:min(260px,70%);display:block;margin:0 auto 10px}.hb{width:96px;height:96px;border-radius:50%;box-shadow:0 6px 0 #0004}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes bob{50%{transform:translateY(-10px)}}@keyframes glow{to{filter:brightness(1.2)}}
@@ -113,7 +126,7 @@ td.n{text-align:right;white-space:nowrap}
 <header>
   <div class="logo" id="logo"><svg viewBox="-20 -20 40 40" aria-hidden="true"><path id="lg" fill="#ffcc1a" stroke="#0002" stroke-width="1"/><circle r="5" fill="#8cc63f"/></svg>WeDo Quest</div>
   <div class="meter" id="meter" aria-label="Gear meter"></div>
-  <div class="coins" id="coinbox" aria-label="Coins"><span class="coin"></span><span id="coins">0</span></div>
+  <div class="clock" id="clock" hidden></div><div class="coins" id="coinbox" aria-label="Coins"><span class="coin"></span><span id="coins">0</span></div>
   <button class="iconbtn" id="sound" aria-pressed="true">Sound on</button>
   <div class="teambar" id="teambar" hidden><span>Team robot</span><div class="tb"><b id="tbf" style="width:0"></b></div><span id="tbp">0%</span></div>
 </header>
@@ -168,7 +181,27 @@ const QS=[
 {t:'gear',q:'What are the bumps on a gear called?',a:['Teeth','Toes','Fingers','Noses'],e:'Gears have teeth that fit together.'},
 {t:'gear',q:'Which gear looks like a screw and turns things very slowly?',a:['Worm gear','Bevel gear','Driver gear','Pulley'],e:'The worm gear looks like a screw. It is slow but strong.'},
 {t:'gear',q:'Which gear turns the motion around a corner (sideways to up)?',a:['Bevel gear','Small gear','Worm gear','Pulley'],e:'Bevel gears turn motion around a corner.'},
-{t:'gear',q:'What goes through the middle of a gear to hold it?',a:['An axle','A pencil','A wire','Spaghetti'],e:'An axle goes through the gear so it can turn.'}];
+{t:'gear',q:'What goes through the middle of a gear to hold it?',a:['An axle','A pencil','A wire','Spaghetti'],e:'An axle goes through the gear so it can turn.'},
+{t:'hub',q:'What do you plug into the Smarthub ports?',a:['Motors and sensors','Batteries','Headphones','Wheels'],e:'Motors and sensors plug into the 2 ports.'},
+{t:'hub',q:'How many motors can the Smarthub run at the same time?',a:['2','1','5','10'],e:'There are 2 ports, so up to 2 motors.'},
+{t:'hub',q:'How many AA batteries go in the Smarthub?',a:['2','1','4','8'],e:'The Smarthub takes 2 AA batteries.'},
+{t:'hub',q:'The hub will not turn on. What should you check first?',a:['The batteries','The brick colours','The table','Your shoes'],e:'No power? Check the batteries first.'},
+{t:'hub',q:'Before a program can run, the hub must be…',a:['Connected','Painted','Upside down','Asleep'],e:'Connect the hub to the tablet first, then press Start.'},
+{t:'mot',q:'The motion sensor is like the robot\'s…',a:['Eyes','Ears','Nose','Tummy'],e:'The motion sensor helps the robot "see" things in front of it.'},
+{t:'mot',q:'Which sensor knows if the robot is leaning?',a:['Tilt sensor','Motion sensor','Motor','Hub light'],e:'The tilt sensor feels when the robot leans or tips.'},
+{t:'mot',q:'Where does the motor get its power?',a:['From the hub','From water','From the wind','From a cookie'],e:'The motor gets its power through its cable from the hub.'},
+{t:'mot',q:'Higher motor power makes the motor spin…',a:['Faster','Slower','Backwards','Not at all'],e:'More power = faster spinning.'},
+{t:'mot',q:'What do sensors help a robot do?',a:['Notice things around it','Get heavier','Change colour','Eat lunch'],e:'Sensors let the robot notice the world around it.'},
+{t:'prog',q:'In what order do the blocks in a program run?',a:['One after another','All at once','Backwards','In a random order'],e:'Blocks run one after another, starting from the Start block.'},
+{t:'prog',q:'Which block can change the hub light colour?',a:['Light block','Sound block','Wait block','Motor off block'],e:'The Light block changes the hub light colour.'},
+{t:'prog',q:'A mistake in a program is called a…',a:['Bug','Snack','Brick','Puddle'],e:'Programmers call mistakes "bugs".'},
+{t:'prog',q:'Finding and fixing a mistake in a program is called…',a:['Debugging','Painting','Sleeping','Shopping'],e:'Fixing bugs is called debugging.'},
+{t:'prog',q:'Repeat 3 times: motor on, then wait. How many times does the motor turn on?',a:['3','1','2','6'],e:'The loop repeats 3 times, so the motor turns on 3 times.'},
+{t:'prog',q:'To make a program, the blocks must be…',a:['Joined together in a line','In a messy pile','Hidden','Upside down'],e:'Blocks must be joined together to run as a program.'},
+{t:'gear',q:'What does a pulley use to turn another pulley?',a:['A belt','Glue','A magnet','A sock'],e:'A belt (like a rubber band) connects two pulleys.'},
+{t:'gear',q:'Why do we use gears?',a:['To change speed or direction','To make it colourful','To make it heavier','To scare cats'],e:'Gears change how fast and which way things turn.'},
+{t:'gear',q:'Which part makes the wheels on a robot car turn?',a:['The motor','The tilt sensor','The hub light','The battery cover'],e:'The motor spins the axle, and the axle turns the wheels.'},
+{t:'gear',q:'Two gears are the same size. The second gear turns…',a:['The same speed','Much faster','Much slower','Not at all'],e:'Same size gears turn at the same speed (but opposite ways).',pic:'mesh'}];
 const COLORS=['#e3342f','#1f6fd1','#26a65b','#e08a00','#8b4fd8','#00a3a3'];
 const SHAPES=['<path d="M17 4 31 29H3z" fill="#fff"/>','<path d="M17 2 31 17 17 32 3 17z" fill="#fff"/>','<circle cx="17" cy="17" r="14" fill="#fff"/>','<rect x="4" y="4" width="26" height="26" rx="3" fill="#fff"/>'];
 const robot=(c,sz=50)=>`<svg class="av" viewBox="0 0 50 50" width="${sz}" height="${sz}" aria-hidden="true"><rect x="22" y="2" width="6" height="8" rx="2" fill="#555"/><circle cx="25" cy="3" r="3" fill="#ffcc1a"/><rect x="7" y="9" width="36" height="28" rx="8" fill="${c}"/><rect x="12" y="14" width="26" height="14" rx="5" fill="#1d2b33"/><circle cx="20" cy="21" r="3" fill="#7df9ff"/><circle cx="30" cy="21" r="3" fill="#7df9ff"/><rect x="10" y="37" width="30" height="5" rx="2" fill="#444"/><circle cx="15" cy="44" r="5" fill="#333"/><circle cx="35" cy="44" r="5" fill="#333"/></svg>`;
@@ -188,7 +221,7 @@ function confetti(){const c=$('#conf'),x=c.getContext('2d');c.width=innerWidth;c
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)step()}
 // ---------- state ----------
 let store={};try{store=JSON.parse(localStorage.getItem('wedoq2')||'{}')}catch(e){}
-const S={role:'player',name:'',av:store.av??1,coins:0,idx:0,order:[],correct:0,meter:0,game:0,done:{},wrong:[],st:'join',gid:null,mode:'solo',power:null,dbl:false,practice:false,streak:0};
+const S={ans:0,round:1,tstat:{},endLocal:0,role:'player',name:'',av:store.av??1,coins:0,idx:0,order:[],correct:0,meter:0,game:0,done:{},wrong:[],st:'join',gid:null,mode:'solo',power:null,dbl:false,practice:false,streak:0};
 const save=()=>{try{localStorage.setItem('wedoq2',JSON.stringify({av:S.av}))}catch(e){}};
 let room=null,tts=null,soundOn=true,AC=null,roomTried=false;
 const need=()=>Math.min(6,3+S.game);
@@ -196,8 +229,7 @@ const POWERS={half:{n:'50/50',d:'Takes away 2 wrong answers',c:'#8b4fd8'},dbl:{n
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function beep(f,d=.12,type='sine',v=.15,when=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+when;g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
 const sfx={good:()=>{beep(660);beep(880,.15,'sine',.15,.1);beep(1320,.2,'sine',.12,.2)},bad:()=>{beep(300,.2,'triangle');beep(220,.25,'triangle',.15,.15)},coin:()=>beep(1200,.06,'square',.05),bump:()=>beep(120,.15,'sawtooth',.08)};
-function speak(t){if(!soundOn)return;if(tts){tts.speak(t,{voice:'airy',rate:.9}).catch(()=>{});return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
-function stopSpeak(){try{tts?tts.stop():speechSynthesis.cancel()}catch(e){}}
+const speak=()=>{},stopSpeak=()=>{};
 $('#sound').onclick=()=>{soundOn=!soundOn;$('#sound').textContent=soundOn?'Sound on':'Sound off';$('#sound').setAttribute('aria-pressed',soundOn);if(!soundOn)stopSpeak()};
 function hud(){
   const isHost=S.role==='host';$('#meter').hidden=isHost;$('#coinbox').hidden=isHost;
@@ -205,11 +237,11 @@ function hud(){
   $('#meter').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<S.meter?'on':''}"><svg viewBox="-20 -20 40 40"><path d="${gearD(8,17)}" fill="${i<S.meter?'#8a5a00':'#fff8'}"/></svg></i>`).join('');
   teamBar();
 }
-function pres(){if(!room)return;const p=S.role==='host'?{role:'host',ph:H.ph,mode:H.mode,gid:H.gid}:{role:'player',n:S.name,av:S.av,c:S.coins,q:Object.keys(S.done).length,k:S.correct,st:S.st,gid:S.gid,w:S.wrong.slice(0,30)};room.presence(p).catch(()=>{})}
+function pres(){if(!room)return;const p=S.role==='host'?{role:'host',ph:H.ph,mode:H.mode,gid:H.gid,left:H.left}:{role:'player',n:S.name,av:S.av,c:S.coins,q:S.ans,k:S.correct,st:S.st,gid:S.gid,w:S.wrong.slice(-30)};room.presence(p).catch(()=>{})}
 // ---------- room helpers ----------
 function others(){if(!room)return[];return room.peers().filter(p=>p.kind==='viewer'&&!p.sameTab)}
 function hostP(){let h=null;for(const p of others()){const x=p.presence||{};if(x.role==='host'&&(!h||(+x.gid||0)>(+h.gid||0)))h=x}return h}
-function cleanPlayer(x){return{n:nameProblem(x.n)?'Player':tidyName(x.n),av:Math.abs(x.av|0)%6,c:Math.max(0,x.c|0),q:Math.min(30,Math.max(0,x.q|0)),k:Math.min(30,Math.max(0,x.k|0)),st:String(x.st||''),gid:x.gid??null,w:Array.isArray(x.w)?x.w.filter(i=>Number.isInteger(i)&&i>=0&&i<QS.length).slice(0,30):[]}}
+function cleanPlayer(x){return{n:nameProblem(x.n)?'Player':tidyName(x.n),av:Math.abs(x.av|0)%6,c:Math.max(0,x.c|0),q:Math.min(9999,Math.max(0,x.q|0)),k:Math.min(9999,Math.max(0,x.k|0)),st:String(x.st||''),gid:x.gid??null,w:Array.isArray(x.w)?x.w.filter(i=>Number.isInteger(i)&&i>=0&&i<QS.length).slice(0,30):[]}}
 function playersAll(){return others().filter(p=>(p.presence||{}).role==='player'&&p.presence.n).map(p=>({...cleanPlayer(p.presence),id:p.peer}))}
 function teamStats(gid){const L=playersAll().filter(p=>p.gid===gid);if(S.role==='player'&&S.gid===gid&&!L.some(p=>p.n===S.name))L.push({n:S.name,c:S.coins});const tot=L.reduce((a,p)=>a+p.c,0),goal=Math.max(1,L.length)*2000;return{tot,goal,pct:Math.min(100,Math.round(tot/goal*100)),L}}
 function teamBar(){const tb=$('#teambar');const on=S.role==='player'&&S.mode==='team'&&['quiz','game','done'].includes(S.st)&&!S.practice;tb.hidden=!on;if(!on)return;const t=teamStats(S.gid);$('#tbf').style.width=t.pct+'%';$('#tbp').textContent=t.pct+'%'}
@@ -239,7 +271,7 @@ function robotScreen(){
   stage.querySelectorAll('.avs button').forEach(b=>b.onclick=()=>{S.av=+b.dataset.a;beep(700);stage.querySelectorAll('.avs button').forEach(x=>x.classList.toggle('sel',x===b))});
   $('#go').onclick=()=>{save();waitScreen()};$('#bk').onclick=nameScreen;pres();
 }
-function waitScreen(){S.st='wait';S.gid=null;pres();waitRender();onRoom()}
+function waitScreen(){S.st='wait';S.gid=null;S.endLocal=0;pres();waitRender();onRoom()}
 function waitRender(){
   if(S.st!=='wait')return;
   if(!$('#wchips'))stage.innerHTML=`<div class="center"><div class="bob">${robot(COLORS[S.av],140)}</div><h1>You're in, ${esc(S.name)}!</h1><p class="lead" id="wmsg"></p><div class="chips" id="wchips"></div></div>`;
@@ -251,19 +283,17 @@ let cdTimer=0;
 function countdown(){S.st='count';pres();let n=3;clearTimeout(cdTimer);const tick=()=>{if(S.st!=='count')return;if(n===0){startQuiz();return}stage.innerHTML=`<div class="center" style="padding-top:60px"><p class="lead">Get ready, ${esc(S.name)}!</p><div class="count">${n}</div></div>`;beep(500+n*100);n--;cdTimer=setTimeout(tick,900)};tick()}
 function startQuiz(list){
   S.practice=!!list;S.order=list||shuffle(QS.map((_,i)=>i));S.idx=0;
-  if(!list){S.coins=0;S.correct=0;S.done={};S.wrong=[];S.meter=0;S.game=0;S.power=null;S.dbl=false;S.streak=0}
+  if(!list){S.coins=0;S.correct=0;S.ans=0;S.round=1;S.tstat={};for(const k in TOP)S.tstat[k]=[0,0];S.done={};S.wrong=[];S.meter=0;S.game=0;S.power=null;S.dbl=false;S.streak=0}
   S.st='quiz';hud();pres();question();
 }
 function question(){
-  if(S.idx>=S.order.length)return finish();
+  if(S.idx>=S.order.length){S.order=shuffle(QS.map((_,i)=>i));S.idx=0;S.round++}
   S.st='quiz';pres();hud();
   const qi=S.order[S.idx],q=QS[qi],tp=TOP[q.t],opts=shuffle(q.a.map((t,i)=>({t,ok:i===0})));
-  stage.innerHTML=`<div class="qtop"><span class="tag" style="background:${tp[1]}">${tp[0]}</span><span class="qnum">Question ${S.idx+1} of ${S.order.length}${S.practice?' (practice)':''}</span>
-  ${S.dbl?'<span class="powon">Double coins ready!</span>':''}${S.power?`<button class="pow" id="pw">${powIcon()}Use ${POWERS[S.power].n}</button>`:''}<button class="say" id="say">Read it to me</button></div>
+  stage.innerHTML=`<div class="qtop"><span class="tag" style="background:${tp[1]}">${tp[0]}</span><span class="qnum">Question ${S.ans+1}${S.round>1?` · Round ${S.round}`:''}</span>
+  ${S.dbl?'<span class="powon">Double coins ready!</span>':''}${S.power?`<button class="pow" id="pw">${powIcon()}Use ${POWERS[S.power].n}</button>`:''}</div>
   <div class="qtext">${esc(q.q)}</div>${q.pic?`<div class="pic">${pic(q.pic)}</div>`:''}
   <div class="answers">${opts.map((o,i)=>`<button class="ans a${i}" data-i="${i}"><svg viewBox="0 0 34 34">${SHAPES[i]}</svg><span>${esc(o.t)}</span></button>`).join('')}</div><div id="fb"></div>`;
-  const read=()=>speak(q.q+' Is it: '+opts.map(o=>o.t.replace('💥','')).join('? Or ')+'?');
-  $('#say').onclick=read;read();
   let answered=false;
   const pw=$('#pw');if(pw)pw.onclick=()=>{if(answered)return;const k=S.power;S.power=null;beep(990);beep(1320,.2,'sine',.12,.1);
     if(k==='half'){let n=0;stage.querySelectorAll('.ans').forEach((b,i)=>{if(!opts[i].ok&&n<2&&!opts[i].gone){opts[i].gone=1;n++;b.classList.add('gone');b.disabled=true}})}
@@ -272,11 +302,11 @@ function question(){
   stage.querySelectorAll('.ans').forEach(b=>b.onclick=()=>{
     if(answered||b.disabled)return;answered=true;stopSpeak();const o=opts[b.dataset.i];
     stage.querySelectorAll('.ans').forEach((x,i)=>{x.classList.add(opts[i].ok?'right':'dim');x.disabled=true});
-    if(!S.practice)S.done[qi]=o.ok;
+    S.ans++;S.tstat[q.t][1]++;if(o.ok)S.tstat[q.t][0]++;
     const fb=$('#fb');let found='';
     let pts=0;if(o.ok){pts=S.dbl?200:100;S.dbl=false;if(!S.practice)S.correct++;S.coins+=pts;S.meter++;S.streak++;sfx.good();confetti();
-      if(!S.power&&!S.practice&&S.idx>=3&&Math.random()<0.08){S.power=shuffle(Object.keys(POWERS))[0];found=`<span class="found">${powIcon()} You found a power-up: ${POWERS[S.power].n}! ${POWERS[S.power].d}.</span>`;setTimeout(()=>{beep(1500,.1);beep(1800,.15,'sine',.1,.1)},500)}}
-    else{S.streak=0;if(!S.practice)S.wrong.push(qi);sfx.bad()}
+      if(!S.power&&!S.practice&&S.ans>=3&&Math.random()<0.08){S.power=shuffle(Object.keys(POWERS))[0];found=`<span class="found">${powIcon()} You found a power-up: ${POWERS[S.power].n}! ${POWERS[S.power].d}.</span>`;setTimeout(()=>{beep(1500,.1);beep(1800,.15,'sine',.1,.1)},500)}}
+    else{S.streak=0;if(!S.wrong.includes(qi))S.wrong.push(qi);sfx.bad()}
     const unlock=S.meter>=need()&&!S.practice;
     fb.className='fb '+(o.ok?'good':'bad');
     fb.innerHTML=(o.ok?`<b>Yes! +${pts}</b>`:`<b>Not quite!</b>`)+`<span>${esc(q.e)}</span><button class="big" id="nx">${unlock?'Play minigame!':'Next'}</button>${found}`;
@@ -287,11 +317,11 @@ function question(){
 }
 function powIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#ffe14d" stroke="#0003"/></svg>'}
 // ---------- minigames ----------
-const GAMES=[{n:'Gear Catcher',h:'Put your finger on the screen and slide your robot to catch falling gears. Dodge the flat batteries!'},{n:'Rover Dash',h:'Tap the screen to jump over rocks and grab the gears.'},{n:'Bolt Tap',h:'Tap the bolts before they disappear. Gold bolts are worth more!'}];
+const GAMES=[{n:'Gear Catcher',h:'Put your finger on the screen and slide your robot to catch falling gears. Dodge the flat batteries!'},{n:'Rover Dash',h:'Tap the screen to jump over rocks and grab the gears.'},{n:'Bolt Tap',h:'Tap the bolts before they disappear. Gold bolts are worth more!'},{n:'Robot Path',h:'Tap the arrows to build a program that drives your robot to the gear. Then press Run!'},{n:'Bug Hunt',h:'Each program has one bug. Press Run to watch it go wrong, then tap the wrong block to fix it!'},{n:'Hub Lights',h:'Watch the hub light colours, then tap them in the same order. Programs run in order too!'}];
 function minigame(){
-  S.st='game';pres();const G=GAMES[S.game%3],kind=S.game%3;S.game++;
+  S.st='game';pres();const kind=[0,3,1,4,2,5][S.game%6],G=GAMES[kind];S.game++;
   stage.innerHTML=`<div class="center"><h1>Minigame: ${G.n}</h1><p class="lead">${G.h}</p><button class="big" id="play">Start!</button></div>`;
-  speak(G.n+'! '+G.h);$('#play').onclick=()=>{stopSpeak();runGame(kind)};$('#play').focus();
+  speak(G.n+'! '+G.h);$('#play').onclick=()=>{kind<3?runGame(kind):[robotPath,bugHunt,hubLights][kind-3]()};$('#play').focus();
 }
 function runGame(kind){
   stage.innerHTML=`<div class="gamehud"><span id="gname">${GAMES[kind].n}</span><span><span class="coin" style="display:inline-block;vertical-align:-6px"></span> +<span id="gc">0</span></span></div><div class="timer"><b id="tb" style="width:100%"></b></div><canvas id="cv" width="640" height="360"></canvas>`;
@@ -340,6 +370,92 @@ function runGame(kind){
   }
   requestAnimationFrame(frame);
 }
+// ---------- coding minigames ----------
+const DIRS={U:[-1,0],R:[0,1],D:[1,0],L:[0,-1]},ROT={U:0,R:90,D:180,L:270},GN=5;
+const arrowSvg=d=>`<svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(${ROT[d]}deg)"><path d="M20 5 34 21H25V35H15V21H6z" fill="#fff"/></svg>`;
+const DNAME={U:'up',R:'right',D:'down',L:'left'};
+function genLevel(minL,maxL){
+  for(let t=0;t<400;t++){
+    const rnd=()=>[Math.random()*GN|0,Math.random()*GN|0],st=rnd(),gl=rnd();
+    if(Math.abs(st[0]-gl[0])+Math.abs(st[1]-gl[1])<minL)continue;
+    const rocks=new Set(),nr=3+(Math.random()*3|0);
+    while(rocks.size<nr){const r=rnd(),k=r+'';if(k!==st+''&&k!==gl+'')rocks.add(k)}
+    const prev={},q=[st],seen=new Set([st+'']);
+    while(q.length){const c=q.shift();if(c+''===gl+'')break;for(const d in DIRS){const n=[c[0]+DIRS[d][0],c[1]+DIRS[d][1]],k=n+'';
+      if(n[0]<0||n[1]<0||n[0]>=GN||n[1]>=GN||rocks.has(k)||seen.has(k))continue;seen.add(k);prev[k]=[c,d];q.push(n)}}
+    if(!seen.has(gl+''))continue;const path=[];let k=gl+'';while(k!==st+''){const [c,d]=prev[k];path.unshift(d);k=c+''}
+    if(path.length>=minL&&path.length<=maxL)return{st,gl,rocks,path};
+  }
+  return{st:[4,0],gl:[0,4],rocks:new Set(),path:['U','U','U','U','R','R','R','R']};
+}
+function simulate(lv,prog){let p=lv.st.slice();const steps=[];
+  for(let i=0;i<prog.length;i++){const d=DIRS[prog[i]],n=[p[0]+d[0],p[1]+d[1]];
+    if(n[0]<0||n[1]<0||n[0]>=GN||n[1]>=GN||lv.rocks.has(n+'')){steps.push({p,crash:true,i});return{steps,res:'crash',at:i}}
+    p=n;steps.push({p,i});if(p+''===lv.gl+'')return{steps,res:'goal',at:i}}
+  return{steps,res:'short'}}
+function gridHtml(lv,pos,bump){let h='<div class="cg" id="cg">';
+  for(let r=0;r<GN;r++)for(let c=0;c<GN;c++){const k=r+','+c,isR=pos[0]===r&&pos[1]===c;
+    h+=`<div class="cell${lv.rocks.has(k)?' rock':''}${isR&&bump?' bump':''}">${lv.rocks.has(k)?'<svg viewBox="0 0 40 40"><path d="M6 32 12 14 22 8 32 14 36 32Z" fill="#7a7a8a"/><path d="M12 14 22 8 26 18 16 22Z" fill="#9a9aaa"/></svg>':''}${lv.gl[0]===r&&lv.gl[1]===c&&!isR?`<svg viewBox="-20 -20 40 40"><path d="${gearD(8,16)}" fill="#ffcc1a" stroke="#b88a00" stroke-width="1.5"/><circle r="5" fill="#fff"/></svg>`:''}${isR?robot(COLORS[S.av%6],44):''}</div>`}
+  return h+'</div>'}
+function codeFrame(kind,secs){
+  stage.innerHTML=`<div class="gamehud"><span>${GAMES[kind].n}</span><span><span class="coin" style="vertical-align:-6px"></span> +<span id="gc">0</span></span></div><div class="timer"><b id="tb" style="width:100%"></b></div><div id="carea"></div>`;
+  const F={got:0,over:false,area:$('#carea'),add(n){F.got+=n;S.coins+=n;$('#gc').textContent=F.got;hud();pres();sfx.coin()},alive(){return !F.over&&F.area.isConnected}};
+  const t0=Date.now(),iv=setInterval(()=>{if(!F.area.isConnected){clearInterval(iv);F.over=true;return}const left=secs-(Date.now()-t0)/1000;$('#tb').style.width=Math.max(0,left/secs*100)+'%';
+    if(left<=0){clearInterval(iv);F.over=true;endGame(F.got)}},100);
+  return F;
+}
+function animate(F,lv,steps,done){let i=0;const tick=()=>{if(!F.alive())return;if(i>=steps.length){done();return}const s=steps[i++];
+  $('#grid').innerHTML=gridHtml(lv,s.p,s.crash);beep(s.crash?140:520+i*30,.07,s.crash?'sawtooth':'sine',.08);setTimeout(tick,s.crash?550:380)};tick()}
+// Robot Path: build a program of arrows
+function robotPath(){
+  const F=codeFrame(3,45);let n=0,lv,prog,busy=false;
+  const next=()=>{lv=genLevel(2,Math.min(8,3+n));prog=[];busy=false;draw('Build a program to reach the gear!')};
+  const draw=msg=>{if(!F.alive())return;F.area.innerHTML=`<div class="cwrap"><div id="grid">${gridHtml(lv,lv.st)}</div><div>
+    <p class="cmsg" id="cmsg">${msg}</p><div class="prog" id="prog" aria-label="Your program">${prog.length?prog.map((d,i)=>`<button class="blk" data-i="${i}" aria-label="${DNAME[d]}, tap to remove">${arrowSvg(d)}</button>`).join(''):'<span class="note" style="margin:0">Your program is empty</span>'}</div>
+    <div class="ctl">${['U','L','D','R'].map(d=>`<button class="arw" data-d="${d}" aria-label="${DNAME[d]}">${arrowSvg(d)}</button>`).join('')}</div>
+    <div class="ctl"><button class="big" id="run">Run</button><button class="big blue" id="clr">Clear</button></div></div></div>`;
+    F.area.querySelectorAll('.arw').forEach(b=>b.onclick=()=>{if(busy||prog.length>=10)return;prog.push(b.dataset.d);beep(660,.05);draw('Tap Run when you are ready!')});
+    F.area.querySelectorAll('.blk').forEach(b=>b.onclick=()=>{if(busy)return;prog.splice(+b.dataset.i,1);beep(330,.05);draw('Block removed.')});
+    $('#clr').onclick=()=>{if(busy)return;prog=[];draw('Build a program to reach the gear!')};
+    $('#run').onclick=()=>{if(busy||!prog.length)return;busy=true;const r=simulate(lv,prog);
+      F.area.querySelectorAll('button').forEach(b=>b.disabled=true);
+      animate(F,lv,r.steps,()=>{if(!F.alive())return;
+        if(r.res==='goal'){n++;F.add(30);sfx.good();$('#cmsg').textContent='You did it! +30';setTimeout(next,900)}
+        else{sfx.bad();setTimeout(()=>{busy=false;draw(r.res==='crash'?'Bump! Block '+(r.at+1)+' crashed. Fix it and Run again.':'Not there yet! Add more blocks.')},500)}})}};
+  next();
+}
+// Bug Hunt: find the one wrong block
+function bugHunt(){
+  const F=codeFrame(4,45);let n=0,lv,prog,busy=false;
+  const next=()=>{for(let t=0;t<50;t++){lv=genLevel(3,Math.min(7,4+n));prog=lv.path.slice();const i=Math.random()*prog.length|0;
+      const opts=Object.keys(DIRS).filter(d=>d!==prog[i]);const d=opts[Math.random()*opts.length|0];const test=prog.slice();test[i]=d;
+      if(simulate(lv,test).res!=='goal'){prog=test;break}}
+    busy=false;draw('This program has a bug! Press Run to watch it.')};
+  const draw=(msg,bad)=>{if(!F.alive())return;F.area.innerHTML=`<div class="cwrap"><div id="grid">${gridHtml(lv,lv.st)}</div><div>
+    <p class="cmsg">${msg}</p><div class="prog" aria-label="Program with a bug">${prog.map((d,i)=>`<button class="blk${bad===i?' wrong':''}" data-i="${i}" aria-label="Block ${i+1}: ${DNAME[d]}">${arrowSvg(d)}</button>`).join('')}</div>
+    <p class="note">Tap the block you think is wrong.</p><div class="ctl"><button class="big" id="run">Run</button></div></div></div>`;
+    $('#run').onclick=()=>{if(busy)return;busy=true;const r=simulate(lv,prog);animate(F,lv,r.steps,()=>{busy=false;if(F.alive())draw(r.res==='crash'?'Bump! Which block went wrong?':'It missed the gear! Which block is wrong?')})};
+    F.area.querySelectorAll('.blk').forEach(b=>b.onclick=()=>{if(busy)return;const i=+b.dataset.i;
+      const fix=Object.keys(DIRS).find(d=>{const t=prog.slice();t[i]=d;return simulate(lv,t).res==='goal'});
+      if(fix&&fix!==prog[i]){busy=true;prog[i]=fix;draw('Bug fixed! Watch it go…');F.area.querySelectorAll('button').forEach(x=>x.disabled=true);
+        animate(F,lv,simulate(lv,prog).steps,()=>{if(!F.alive())return;n++;F.add(30);sfx.good();setTimeout(next,700)})}
+      else{sfx.bad();draw('Not that one. Try another block!',i)}})};
+  next();
+}
+// Hub Lights: remember the colour sequence
+function hubLights(){
+  const F=codeFrame(5,45),C=[['#e3342f','Red'],['#1f6fd1','Blue'],['#26a65b','Green'],['#ffcc1a','Yellow']];let seq=[],inp=[],busy=true;
+  F.area.innerHTML=`<div class="center"><svg class="hub" viewBox="0 0 200 150" aria-hidden="true"><rect x="10" y="10" width="180" height="130" rx="22" fill="#f4f4f4" stroke="#ccc" stroke-width="4"/><rect x="30" y="112" width="40" height="18" rx="4" fill="#333"/><rect x="130" y="112" width="40" height="18" rx="4" fill="#333"/><circle cx="100" cy="62" r="34" fill="#ddd" id="hl"/><circle cx="100" cy="62" r="34" fill="none" stroke="#bbb" stroke-width="4"/></svg>
+    <p class="cmsg" id="cmsg">Watch the hub light…</p><div class="ctl">${C.map((c,i)=>`<button class="hb" data-c="${i}" style="background:${c[0]}" aria-label="${c[1]}"></button>`).join('')}</div></div>`;
+  const light=(i,ms)=>{const hl=$('#hl');if(hl)hl.setAttribute('fill',i<0?'#ddd':C[i][0]);if(i>=0)beep(392+i*130,ms/1000*.8,'sine',.1)};
+  const play=()=>{busy=true;inp=[];$('#cmsg').textContent='Watch the hub light…';let k=0;
+    const step=()=>{if(!F.alive())return;if(k>=seq.length){light(-1);busy=false;$('#cmsg').textContent='Your turn! Tap the colours in order.';return}
+      light(seq[k],450);setTimeout(()=>{light(-1);k++;setTimeout(step,200)},450)};setTimeout(step,500)};
+  F.area.querySelectorAll('.hb').forEach(b=>b.onclick=()=>{if(busy||!F.alive())return;const c=+b.dataset.c;light(c,200);setTimeout(()=>light(-1),220);inp.push(c);
+    if(seq[inp.length-1]!==c){busy=true;sfx.bad();$('#cmsg').textContent='Oops! Watch again.';setTimeout(play,800);return}
+    if(inp.length===seq.length){busy=true;F.add(10*seq.length);$('#cmsg').textContent='Correct! +'+(10*seq.length);seq.push(Math.random()*4|0);setTimeout(play,900)}});
+  seq=[Math.random()*4|0,Math.random()*4|0];play();
+}
 function endGame(got){
   pres();confetti();sfx.good();stage.innerHTML=`<div class="center"><h1>Great job!</h1><p class="lead">You got <b>${got}</b> bonus coins.</p><p class="lead">Next minigame after <b>${need()}</b> right answers.</p><button class="big" id="bk">Back to questions</button></div>`;
   speak('Great job! You got '+got+' bonus coins.');$('#bk').onclick=()=>{stopSpeak();question()};
@@ -347,11 +463,10 @@ function endGame(got){
 // ---------- finish ----------
 function finish(forced){
   clearTimeout(cdTimer);stopSpeak();S.st='done';pres();hud();confetti();sfx.good();
-  const by={};for(const k in TOP)by[k]=[0,0];for(const i in S.done){const t=QS[i].t;by[t][1]++;if(S.done[i])by[t][0]++}
-  const n=Object.keys(S.done).length,stars=S.correct>=26?3:S.correct>=18?2:1,solo=S.gid==='solo';
-  stage.innerHTML=`<h1>${forced?'Time\'s up':'You finished'}, ${esc(S.name)}!</h1><p class="lead">${'★'.repeat(stars)}${'☆'.repeat(3-stars)} · ${S.correct} of ${n} right · ${S.coins} coins</p>
+  const by=S.tstat,n=S.ans,acc=n?S.correct/n:0,stars=acc>=.85?3:acc>=.6?2:1,solo=S.gid==='solo';
+  stage.innerHTML=`<h1>Time's up, ${esc(S.name)}!</h1><p class="lead">${'★'.repeat(stars)}${'☆'.repeat(3-stars)} · ${S.correct} of ${n} right · ${S.coins} coins</p>
   <div id="res"></div>
-  <p style="font-weight:600;margin:0">How you did</p><div class="topics">${Object.keys(TOP).map(k=>`<div class="topic" style="border-left:6px solid ${TOP[k][1]}"><b>${by[k][0]}/${by[k][1]}</b>${TOP[k][0]}</div>`).join('')}</div>
+  <p style="font-weight:600;margin:0">How you did</p><div class="topics">${Object.keys(TOP).map(k=>`<div class="topic" style="border-left:6px solid ${TOP[k][1]}"><b>${(by[k]||[0,0])[0]}/${(by[k]||[0,0])[1]}</b>${TOP[k][0]}</div>`).join('')}</div>
   ${S.wrong.length?`<div class="review"><h2>Let's learn from these</h2>${S.wrong.map(i=>`<div class="rq"><div class="rqq">${esc(QS[i].q)}</div><div class="rqa"><span class="tick">✓</span> ${esc(QS[i].a[0])}</div><div class="rqe">${esc(QS[i].e)}</div></div>`).join('')}</div>`:'<p class="lead">You got every question right. Amazing!</p>'}
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">${solo?'<button class="big" id="again">Play again</button>':'<span class="lead" style="margin:0">Look at the big screen!</span>'}</div>`;
   speak((forced?'Time is up! ':'You finished! ')+'You got '+S.correct+' right.');resRender();
@@ -367,13 +482,18 @@ let nameKey='';
 function onRoom(){
   if(S.role==='host'){hostUpdate();return}
   const h=hostP();
+  if(h&&h.ph==='play'&&typeof h.left==='number'&&(h.gid===S.gid||S.st==='wait')){const e=Date.now()+h.left*1000;if(!S.endLocal||Math.abs(e-S.endLocal)>1500)S.endLocal=e}
   if(S.st==='wait'){if(h&&h.ph==='play'&&h.gid){S.gid=h.gid;S.mode=h.mode==='team'?'team':'solo';countdown();return}waitRender()}
   if(['quiz','game','count'].includes(S.st)&&!S.practice&&h&&h.ph==='end'&&h.gid===S.gid)finish(true);
   if(S.st==='done'&&h&&S.gid!=='solo'&&h.gid!==S.gid)waitScreen();
   teamBar();resRender();
 }
 // ---------- host ----------
-const H={ph:'lobby',mode:'solo',gid:null};
+const H={ph:'lobby',mode:'solo',gid:null,dur:8,endAt:0,left:0};
+const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+setInterval(()=>{const ck=$('#clock');
+  if(S.role==='host'){if(H.ph==='play'){H.left=Math.max(0,Math.ceil((H.endAt-Date.now())/1000));const hc=$('#hclock');if(hc){hc.textContent=mmss(H.left);hc.classList.toggle('low',H.left<=30)}pres();if(H.left<=0){H.ph='end';pres();hostRender()}}ck.hidden=true;return}
+  const on=S.endLocal&&['count','quiz','game'].includes(S.st);ck.hidden=!on;if(on){const t=(S.endLocal-Date.now())/1000;ck.textContent='Time '+mmss(t);ck.classList.toggle('low',t<=30)}},1000);
 function teamRobot(){return `<svg class="tr" viewBox="0 0 300 300" role="img" aria-label="Team robot being built">
 <g class="part" id="tp5"><rect x="144" y="20" width="12" height="40" rx="4" fill="#555"/><circle cx="150" cy="20" r="14" fill="#ffcc1a"/></g>
 <g class="part" id="tp4"><rect x="30" y="120" width="40" height="18" rx="9" fill="#888"/><rect x="230" y="120" width="40" height="18" rx="9" fill="#888"/><path d="${gearD(8,22)}" transform="translate(30 129)" fill="#e08a00"/><path d="${gearD(8,22)}" transform="translate(270 129)" fill="#e08a00"/></g>
@@ -393,16 +513,18 @@ function hostRender(){
   if(H.ph==='lobby'){
     stage.innerHTML=`<div class="hcode"><div><h1>Join WeDo Quest!</h1><p class="lead">Scan the QR code with your iPad camera, or open the link and type the code.</p><div class="joinrow"><div class="qr" aria-label="QR code to join">${qrSvg()}</div><div class="codebox"><div class="c">${CODE}</div></div></div><p class="url">${esc(location.origin+location.pathname)}</p></div>
     <div><p style="font-weight:600;margin:0 0 8px">Game mode</p><div class="seg" id="mode"><button data-m="solo">Everyone for themselves</button><button data-m="team">Team mode</button></div>
-    <p class="note" id="mdesc"></p><p style="font-weight:600;margin:18px 0 0" id="pcount">Players</p><div class="chips" id="hp" style="justify-content:flex-start"></div>
+    <p class="note" id="mdesc"></p><p style="font-weight:600;margin:14px 0 8px">Game length</p><div class="seg" id="dur">${[5,8,10,15].map(m=>`<button data-d="${m}">${m} min</button>`).join('')}</div><p style="font-weight:600;margin:18px 0 0" id="pcount">Players</p><div class="chips" id="hp" style="justify-content:flex-start"></div>
     <button class="big" id="start">Start game</button></div></div>`;
     const setMode=()=>{stage.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('sel',b.dataset.m===H.mode));$('#mdesc').textContent=H.mode==='team'?'Everyone\'s coins build one big team robot together.':'Each player collects coins. Biggest pile wins.';pres()};
     stage.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{H.mode=b.dataset.m;setMode()});setMode();
-    $('#start').onclick=()=>{H.gid=Date.now();H.ph='play';pres();beep(880);hostRender()};
+    const setDur=()=>stage.querySelectorAll('#dur button').forEach(b=>b.classList.toggle('sel',+b.dataset.d===H.dur));
+    stage.querySelectorAll('#dur button').forEach(b=>b.onclick=()=>{H.dur=+b.dataset.d;setDur()});setDur();
+    $('#start').onclick=()=>{H.gid=Date.now();H.endAt=Date.now()+H.dur*60000+3000;H.left=H.dur*60+3;H.ph='play';pres();beep(880);hostRender()};
   }else if(H.ph==='play'){
-    stage.innerHTML=`<div class="hbar"><h1 style="margin:0">${H.mode==='team'?'Build the team robot!':'Leaderboard'}</h1><span class="sp"></span><span class="lead" style="margin:0">Code <b>${CODE}</b></span><button class="big red" id="end">End game</button></div>
+    stage.innerHTML=`<div class="hbar"><h1 style="margin:0">${H.mode==='team'?'Build the team robot!':'Leaderboard'}</h1><span class="sp"></span><span class="hclock" id="hclock">${mmss(H.left)}</span><button class="big blue" id="more" style="font-size:18px;padding:0 18px">+1 min</button><span class="lead" style="margin:0">Code <b>${CODE}</b></span><button class="big red" id="end">End game</button></div>
     ${H.mode==='team'?`<div class="team"><div>${teamRobot()}</div><div><div class="qtext" id="tpct">0% built</div><div class="bigbar"><b id="tbig" style="width:0"></b></div><p class="lead" id="ttot"></p><div class="lb" id="lb"></div></div></div>`:'<div class="lb" id="lb"></div>'}
     <div class="rev"><h2>Tricky questions so far</h2><div id="rv"></div></div>`;
-    $('#end').onclick=()=>{H.ph='end';pres();hostRender()};
+    $('#end').onclick=()=>{H.ph='end';pres();hostRender()};$('#more').onclick=()=>{H.endAt+=60000;beep(700)};
   }else{
     stage.innerHTML=`<div class="hbar"><h1 style="margin:0">${H.mode==='team'?'Team results':'Winners!'}</h1><span class="sp"></span><button class="big" id="new">New game</button></div><div id="hres"></div><div class="rev"><h2>What to practise</h2><div id="rv"></div></div>`;
     $('#new').onclick=()=>{H.ph='lobby';H.gid=null;pres();hostRender()};confetti();sfx.good();
@@ -416,12 +538,11 @@ function hostUpdate(){
     $('#pcount').textContent=`Players: ${L.length} of ${MAXP} (${L.filter(p=>p.st==='wait').length} ready)`;return}
   const L=all.filter(p=>p.gid===H.gid).sort((a,b)=>b.c-a.c);
   if(H.ph==='play'){
-    const top=Math.max(1,...L.map(p=>p.c)),stx={quiz:'Answering questions',game:'Playing a minigame',done:'Finished!',count:'Starting…'};
-    const lb=$('#lb');if(lb)lb.innerHTML=L.length?L.map((p,i)=>`<div class="lbr">${H.mode==='team'?'<span></span>':`<span class="rk">${i+1}</span>`}${robot(COLORS[p.av],64)}<span class="nm">${esc(p.n)}</span><span class="ct"><span class="coin"></span>${p.c}</span><div class="bar"><b style="width:${H.mode==='team'?p.q/30*100:p.c/top*100}%"></b></div><span class="st">${stx[p.st]||''} · question ${p.q}/30 · ${p.k} right ${kickBtn(p.id)}</span></div>`).join(''):'<p class="lead">Waiting for players to join…</p>';
+    const top=Math.max(1,...L.map(p=>p.c)),stx={quiz:'Answering questions',game:'Playing a minigame',done:'Done',count:'Starting…'};
+    const lb=$('#lb');if(lb)lb.innerHTML=L.length?L.map((p,i)=>`<div class="lbr">${H.mode==='team'?'<span></span>':`<span class="rk">${i+1}</span>`}${robot(COLORS[p.av],64)}<span class="nm">${esc(p.n)}</span><span class="ct"><span class="coin"></span>${p.c}</span><div class="bar"><b style="width:${H.mode==='team'?p.c/top*100:p.c/top*100}%"></b></div><span class="st">${stx[p.st]||''} · ${p.q} answered · ${p.k} right ${kickBtn(p.id)}</span></div>`).join(''):'<p class="lead">Waiting for players to join…</p>';
     if(H.mode==='team'){const tot=L.reduce((a,p)=>a+p.c,0),goal=Math.max(1,L.length)*2000,pct=Math.min(100,Math.round(tot/goal*100));
       $('#tpct').textContent=pct>=100?'Robot built!':pct+'% built';$('#tbig').style.width=pct+'%';$('#ttot').textContent=`${tot} of ${goal} coins`;
       [15,35,55,75,95].forEach((th,i)=>{const g=$('#tp'+(i+1));if(g)g.classList.toggle('off',pct<th)})}
-    if(L.length&&L.every(p=>p.st==='done')){H.ph='end';pres();hostRender();return}
   }else{const hr=$('#hres');if(hr){if(H.mode==='team'){const tot=L.reduce((a,p)=>a+p.c,0),goal=Math.max(1,L.length)*2000,pct=Math.min(100,Math.round(tot/goal*100));
       hr.innerHTML=`<div class="team"><div>${teamRobot()}</div><div><div class="qtext">${pct>=100?'You built the robot together!':'The team built '+pct+'% of the robot!'}</div><p class="lead">${tot} coins together</p></div></div>`;[15,35,55,75,95].forEach((th,i)=>{const g=$('#tp'+(i+1));if(g)g.classList.toggle('off',pct<th)})}
     else hr.innerHTML=podium(L)}}
@@ -471,6 +592,7 @@ function startPlayerNet(){
 // ---------- boot ----------
 $('#lg').setAttribute('d',gearD(10,18));
 hud();
+if(window.__TEST)window.__T={robotPath,bugHunt,hubLights,S,minigame};
 if(location.hash==='#host')hostScreen();else if(location.hash==='#join'){joinScreen();startPlayerNet();nameScreen()}else joinScreen();
 roomTried=true;
 }
